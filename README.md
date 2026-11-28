@@ -1,141 +1,101 @@
-# 🛡️ AegisAI — Smart Crowd Monitoring System
+# AegisAI v2: Privacy-First Crowd Physics & Early-Warning System 🛡️
 
-AegisAI is an AI-powered crowd monitoring and intelligence system designed for large venues such as stadiums, railway stations, festivals, concerts, and public events.
+<div align="center">
 
-It combines real-time computer vision, crowd-density analysis, predictive analytics, multi-agent intelligence, and a dashboard to help operators monitor crowd conditions and make informed decisions.
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue?style=for-the-badge)](./LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/pratheep537/AegisAI/ci.yml?style=for-the-badge&label=CI)](https://github.com/pratheep537/AegisAI/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![ONNX](https://img.shields.io/badge/YOLO26n_ONNX-005CED?style=for-the-badge&logo=onnx&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama_Phi--3-black?style=for-the-badge&logo=ollama&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-**Project Status:** Prototype / Under Active Development
+**An open-source, self-hosted crowd physics and early-warning control room designed for stadiums, railway stations, and public festivals.**  
+It combines zero-PyTorch ONNX edge vision, real-world floor homography, pedestrian crowd physics, and a local Ollama Ops Copilot to prevent crowd crushes before they happen.
+
+[![LinkedIn](https://img.shields.io/badge/Pratheep_S-0077B5?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pratheep-s537)
+[![GitHub](https://img.shields.io/badge/pratheep537-181717?style=flat&logo=github&logoColor=white)](https://github.com/pratheep537)
+
+</div>
 
 ---
 
 ## 🧠 System Architecture
 
 ```text
-Video Input
-     |
-     v
-+----------------------------------+
-|          AegisAI Core            |
-|                                  |
-|  +---------------------------+   |
-|  | Crowd Intelligence Agent  |   |
-|  +-------------+-------------+   |
-|                |                 |
-|  +-------------v-------------+   |
-|  | Predictive Analytics Agent|   |
-|  +-------------+-------------+   |
-|                |                 |
-|  +-------------v-------------+   |
-|  | Risk & Decision Layer     |   |
-|  | Resource Allocation       |   |
-|  +-------------+-------------+   |
-|                |                 |
-|  +-------------v-------------+   |
-|  | LLM Command Agent         |   |
-|  | Ollama / Phi-3            |   |
-|  +---------------------------+   |
-+----------------------------------+
-                 |
-                 v
-        React Dashboard
-                 |
-          FastAPI REST API
+Any Camera (RTSP CCTV / USB Webcam / Local MP4)
+    │
+    ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                       AegisAI v2 Core                           │
+│                                                                 │
+│  ┌───────────────────────────┐   ┌───────────────────────────┐  │
+│  │  Edge Vision Engine       │   │  Ops Copilot              │  │
+│  │  YOLO26n (ONNX Runtime)   │   │  Local Ollama (Phi-3)     │  │
+│  │  IoU Tracker + Face Blur  │   │  Offline Physics Fallback │  │
+│  └─────────────┬─────────────┘   └─────────────▲─────────────┘  │
+│                │ Tracked Footpoints (u, v)     │ Live Telemetry │
+│                ▼                               │                │
+│  ┌─────────────────────────────────────────────┴─────────────┐  │
+│  │  Crowd Physics Engine                                     │  │
+│  │  4-Point Homography (m) • Fruin Density (p/m²)            │  │
+│  │  Tripwire Flux (/min) • Helbing Pressure • Exact TTCD     │  │
+│  └───────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+    │
+    ▼
+Single-Screen React Control Room  ──  FastAPI REST API  ──  Live MJPEG Feed
 ```
 
 ---
 
 ## 🚀 Features
 
-- **Real-Time Crowd Monitoring** – Monitor crowd activity using computer vision.
-- **YOLOv8 Detection** – Detect people in video frames.
-- **Crowd Density Analysis** – Analyze crowd density and congestion levels.
-- **CSRNet Integration** – Support for high-density crowd estimation.
-- **Multi-Agent Architecture**
-  - Crowd Intelligence Agent
-  - Predictive Analytics Agent
-  - LLM Command Agent
-  - Risk and Decision Agent
-  - Resource Allocation Agent
-- **Zone-Based Analysis** – Monitor Left, Center, and Right crowd zones.
-- **Risk Management** – Classify crowd risk levels as LOW, MEDIUM, and HIGH.
-- **Resource Allocation** – Estimate guard requirements based on crowd count.
-- **Predictive Analytics** – Analyze crowd trends and forecast congestion.
-- **Interactive Dashboard** – View crowd information and visualizations.
-- **Natural Language Interface** – Ask questions about crowd conditions.
-- **Privacy-Aware Monitoring** – Face-blurring configuration with no facial recognition.
+- **Zero-PyTorch Edge Vision** – Lightweight **YOLO26n ONNX** (`~9.5 MB`) + Simple IoU Tracker running in ~200 MB RAM
+- **Real-World Crowd Physics Engine**:
+  - **4-Point Floor Homography** – Projects camera pixels onto real-world floor coordinates in meters
+  - **Fruin Level-of-Service Density** – Computes true local density ($\rho = N / A$ in $\text{p/m}^2$) inside monitored chokepoints
+  - **Virtual Tripwire Flux** – Tracks directional inflow ($Q_{\text{in}}$) and outflow ($Q_{\text{out}}$) per minute
+  - **Helbing Crowd Pressure** – Detects turbulent compression waves via $P = \rho \cdot \text{Var}(\vec{v})$
+  - **Time-to-Critical-Density (TTCD)** – Calculates exact minutes remaining before critical compression
+- **Actionable Safety Playbooks** – Automated `SAFE` / `ELEVATED` / `HIGH` / `CRITICAL` risk classification with upstream gate-throttling and relief-exit directives
+- **Single-Screen Control Room UI** – Locked `100vh` React 19 dashboard featuring a 1-to-1 **Bird's-Eye Metric Floor Map**, live **Camera & Edge Vision** feed, **Dismissible Critical Alert Banner**, and **4-Point Floor Calibration Modal**
+- **Privacy-First by Design** – 100% on-premise processing, zero facial recognition, and a live **Privacy Blur ON/OFF** toggle in the header
+- **Local Ops Copilot** – Query live density, TTCD, and gate playbooks in natural language via local **Ollama (Phi-3)** with deterministic offline fallback
+- **Browser Demo Playback** – Built-in SAFE → ELEVATED → HIGH → CRITICAL simulation mode for instant testing without a camera
 
 ---
 
 ## 🏟️ Multi-Venue Presets
 
-AegisAI supports venue-specific configuration presets for different crowd environments.
+AegisAI v2 ships with ready-to-use venue presets in `backend/config/presets/`:
 
-Preset configurations are located in:
-
-```text
-backend/config/presets/
-```
-
-### Available Presets
-
-| Configuration | Venue | Purpose |
+| Preset File | Venue | Monitored Chokepoint |
 |---|---|---|
-| `stadium.json` | Stadium | Concourse and gate monitoring |
-| `railway_station.json` | Railway Station | Platform and passenger-flow monitoring |
-| `festival_gate.json` | Festival | Entry queues and crowd-flow monitoring |
+| `stadium.json` | Stadium | North Concourse & Exit Tunnel |
+| `railway_station.json` | Railway Station | Central Platform Entry & Boarding Zone |
+| `festival_gate.json` | Festival | Main Entry Queue & Gate |
 
-### Preset Directory
-
-```text
-backend/config/presets/
-├── stadium.json
-├── railway_station.json
-└── festival_gate.json
+```bash
+# Switch active venue preset
+cp backend/config/presets/stadium.json backend/config/venue_config.json
 ```
 
-### Configuration Parameters
-
-Each venue configuration includes:
-
-- `venue_id` – Unique venue identifier.
-- `venue_name` – Venue name.
-- `camera` – Video source, FPS, and privacy settings.
-- `calibration` – Camera calibration and world dimensions.
-- `thresholds` – Crowd-density and physics-related parameters.
-- `zones` – Monitoring areas, gates, and exits.
-- `tripwires` – Entry and exit flow monitoring lines.
-- `alerts` – Alert webhook and cooldown settings.
-
-### Loading a Preset
-
-```python
-from physics.crowd_physics import CrowdPhysicsEngine
-
-engine = CrowdPhysicsEngine.from_file(
-    "backend/config/presets/stadium.json"
-)
-```
-
-Change the configuration path to load a different venue preset.
-
-> Preset values are sample configurations intended for development and testing. Real-world deployment requires venue-specific calibration and review by qualified crowd-safety professionals.
+Update `camera.source` to your RTSP CCTV URL, USB webcam (`"0"`), or MP4 file, then click **Calibrate Floor** in the Control Room UI to align the 4 floor corners.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer | Technologies |
+| Layer | Tools |
 |---|---|
-| Backend | Python, FastAPI, Uvicorn |
-| Computer Vision | OpenCV, YOLOv8 |
-| Crowd Estimation | CSRNet, PyTorch |
-| Data Processing | Pandas, NumPy |
-| Machine Learning | Scikit-learn |
-| Frontend | React, Vite |
-| Visualization | Recharts |
-| LLM | Ollama, Phi-3 |
-| Configuration | JSON |
-| Containerization | Docker, Docker Compose |
+| **Backend** | Python 3.12, FastAPI, Uvicorn, Pydantic |
+| **Edge Vision** | YOLO26n (ONNX Runtime), OpenCV (Headless), NumPy |
+| **Crowd Physics** | Perspective Homography, Fruin Density, Helbing Turbulence, TTCD |
+| **Frontend** | React 19, Vite, Tailwind CSS, Lucide React, Axios |
+| **LLM Engine** | Ollama (Phi-3) — local, private Ops Copilot |
+| **DevOps & CI** | Docker, Docker Compose, GitHub Actions (Ruff, PyTest, ESLint, Vite) |
 
 ---
 
@@ -143,101 +103,91 @@ Change the configuration path to load a different venue preset.
 
 ```text
 AegisAI/
+├── .github/workflows/ci.yml    # Automated Ruff, PyTest, ESLint & Vite CI
 ├── backend/
 │   ├── config/
-│   │   ├── presets/
-│   │   │   ├── stadium.json
-│   │   │   ├── railway_station.json
-│   │   │   └── festival_gate.json
-│   │   └── venue_config.json
-│   ├── physics/
-│   ├── agents/
-│   ├── models/
-│   ├── data/
-│   └── main.py
-├── frontend/
-├── tests/
-├── requirements.txt
+│   │   ├── presets/            # stadium.json, railway_station.json, festival_gate.json
+│   │   └── venue_config.json   # Active venue calibration, zones & tripwires
+│   ├── models/                 # yolo26n.onnx (generated locally via export script)
+│   ├── physics/                # CrowdPhysicsEngine (homography, density, TTCD)
+│   ├── services/               # OpsCopilot (Ollama + offline fallback)
+│   ├── vision/                 # ONNXPersonDetector, SimpleIOUTracker, export_model.py
+│   └── main.py                 # FastAPI server & async MJPEG streamer
+├── frontend/                   # React 19 + Vite + Tailwind Control Room
+├── tests/                      # Automated Crowd Physics & API unit tests
 ├── Dockerfile.backend
 ├── docker-compose.yml
-└── README.md
+├── requirements.txt
+└── LICENSE                     # GNU AGPL-3.0
 ```
 
 ---
 
-## ⚙️ Installation
+## ⚙️ Installation & Setup
 
-### Prerequisites
+### 1. Prerequisites
+- Python 3.12+
+- Node.js 20+ & npm
+- Docker Desktop *(optional, for 1-command self-hosted deployment)*
+- [Ollama](https://ollama.com/) *(optional, for local AI Ops Copilot)*
 
-- Python 3.9+
-- Node.js 18+
-- npm
-- Git
-- Docker (optional)
-- Ollama (optional for LLM features)
-
-### 1. Clone the Repository
+### 2. Clone the Repository
 
 ```bash
-git clone https://github.com/pratheep537/AegisAI.git
+git clone [https://github.com/pratheep537/AegisAI.git](https://github.com/pratheep537/AegisAI.git)
 cd AegisAI
 ```
 
-### 2. Backend Setup
-
-Install Python dependencies:
+### 3. Export the Lightweight ONNX Model (One-Time Setup)
 
 ```bash
+pip install ultralytics onnx onnxslim
+python backend/vision/export_model.py
+```
+
+This generates `backend/models/yolo26n.onnx` (~9.5 MB). PyTorch is **not** required at runtime.
+
+### 4. Backend & Frontend Setup (Local Dev)
+
+```bash
+# Install lean runtime dependencies
 pip install -r requirements.txt
-```
 
-Run the backend:
-
-```bash
-cd backend
-python main.py
-```
-
-### 3. Frontend Setup
-
-Open a separate terminal:
-
-```bash
+# Install frontend dependencies
 cd frontend
 npm install
-npm run dev
+cd ..
 ```
 
-### 4. LLM Setup (Optional)
-
-Install Ollama and download the Phi-3 model:
+### 5. Local LLM Setup (Optional)
 
 ```bash
 ollama pull phi3
 ```
 
-Start Ollama before using LLM-related features.
-
 ---
 
-## 🐳 Docker Setup
+## 🏃 Running the Application
 
-Run the application using Docker Compose:
+### Option A — Local Development (2 Terminals)
+
+```bash
+# Terminal 1 — Backend (http://localhost:8000)
+python backend/main.py
+
+# Terminal 2 — Frontend (http://localhost:5173)
+cd frontend
+npm run dev
+```
+
+### Option B — Self-Hosted Docker Compose (Production)
 
 ```bash
 docker compose up --build
 ```
 
-Stop the application:
-
-```bash
-docker compose down
-```
-
-Docker configuration:
-
-- `Dockerfile.backend`
-- `docker-compose.yml`
+- **Control Room UI:** `http://localhost:3000`
+- **Backend API & Swagger Docs:** `http://localhost:8000/docs`
 
 ---
 
@@ -245,86 +195,67 @@ Docker configuration:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/state` | Current crowd intelligence state |
-| GET | `/api/prediction` | Crowd prediction information |
-| POST | `/api/llm/ask` | Ask the system using natural language |
-| GET | `/api/video_feed` | Video feed endpoint |
+| `GET` | `/api/telemetry` | Live density ($\text{p/m}^2$), Helbing pressure, TTCD, tripwire flux, playbooks & BEV points |
+| `GET` | `/api/config` | Current venue, camera, homography calibration, zones & tripwires |
+| `PUT` | `/api/config` | Hot-reload floor calibration or privacy blur toggle without restarting |
+| `GET` | `/api/frame` | Single annotated & privacy-blurred JPEG snapshot |
+| `GET` | `/video-feed` | Live async MJPEG video stream |
+| `POST` | `/ask-ai` | Query the Ops Copilot grounded in live physics telemetry |
 
-FastAPI Swagger documentation:
+---
 
-```text
-http://localhost:8000/docs
+## ✅ Quality Gates & Testing
+
+```bash
+# Backend lint & unit tests
+ruff check backend/ tests/
+pytest tests/ -v
+
+# Frontend lint & production build
+cd frontend && npm run lint && npm run build
 ```
-
-The actual API port depends on the backend configuration.
-
----
-
-## 📈 Crowd Monitoring
-
-AegisAI supports configuration of:
-
-- Crowd density thresholds
-- Monitoring zones
-- Entry and exit tripwires
-- Crowd-flow analysis
-- Turbulence-pressure parameters
-- Time-to-critical-density warning parameters
-- Alert cooldown periods
-
-These parameters should be calibrated according to the monitored venue and camera setup.
-
----
-
-## 🔐 Privacy
-
-AegisAI follows privacy-aware crowd monitoring principles:
-
-- Face-blurring configuration is supported.
-- Facial recognition is not used.
-- Privacy-related camera settings are configurable.
-- Video sources can be configured according to deployment requirements.
-- Deployment should comply with applicable privacy laws and venue policies.
 
 ---
 
 ## 🌍 Use Cases
 
-- Stadiums and sports arenas
-- Railway stations
-- Festivals and concerts
-- Public gatherings
-- Event entrance gates
-- Smart-city crowd monitoring
+> AegisAI is built for any environment where crowd safety is non-negotiable.
+
+- Stadiums & sports arenas
+- Railway stations & metro hubs
+- Public festivals & concerts
+- Event entrance gates & high-density corridors
 
 ---
 
 ## 🎯 Objective
 
-To transform crowd monitoring from a reactive process into a proactive AI-driven intelligence system that helps identify congestion trends, monitor crowd conditions, and support timely operational decision-making.
+> To transform crowd monitoring from a **reactive** headcount feed into a **proactive, physics-driven early-warning system** — giving operators actionable lead time before dangerous compression occurs.
 
 ---
 
-## 📌 Development Status
+## 📌 Status
 
 ```text
-Prototype / Under Active Development
+🚀 v2.0 Active Development — Open for Contributions (see CONTRIBUTING.md)
 ```
-
-AegisAI is an ongoing project. Features, models, configurations, and API endpoints may change during development.
 
 ---
 
 ## 👤 Author
 
-**Pratheep S**  
-AI & Data Science Engineer
+<div align="center">
 
-- LinkedIn: [Pratheep S](https://www.linkedin.com/in/pratheep-s537)
-- GitHub: [pratheep537](https://github.com/pratheep537)
+**Pratheep S**  
+*AI & Data Science Engineer*
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pratheep-s537)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/pratheep537)
+
+</div>
 
 ---
 
 ## 📄 License
 
-MIT License
+Licensed under the **GNU Affero General Public License v3.0 (`GNU AGPL-3.0`)** — free for public safety and internal self-hosted deployment worldwide; modifications and hosted derivatives must remain open source. See [LICENSE](./LICENSE) for details.
